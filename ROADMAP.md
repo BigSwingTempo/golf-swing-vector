@@ -38,3 +38,23 @@ All milestones are proposals, not completed functionality unless checked.
 
 ## Beyond the demo
 Continuous motion, club tracking, 3D/multi-view methods, progress tracking, clustering, learned similarity and coach-reviewed feedback. No dates or accuracy claims until measured.
+
+## Issue tracker and implementation order
+
+The original issues #1–#5 are umbrella workstreams. Their linked implementation tasks are listed below. All remain open until acceptance criteria are met.
+
+| Priority / workstream | Issues |
+|---|---|
+| P0 — Dataset contracts, source approval and quotas | #1, #6, #8 |
+| P0 — Discovery, authorized acquisition, deduplication and classification | #2, #7, #9, #10, #11 |
+| P0 — P-position labeling and human verification | #3, #12, #13, #14, #18 |
+| P0 — Pipeline orchestration, dataset storage and pilot | #15, #16, #17 |
+| P1 — Pose estimation, normalization, features and timing | #19, #20, #21, #22 |
+| P1 — Vector generation, ranking and metrics | #4, #23, #24, #25 |
+| P1 — Validation, camera sensitivity, quality gates and experiments | #5, #26, #27, #28, #29, #30, #31 |
+| P2 — CLI, API and public matching MVP | #32, #33 |
+| Future research — Club tracking, learned P-position detector, continuous motion, additional views, learned embeddings and multiview reconstruction | #34, #35, #36, #37, #38, #39 |
+| Future research/product — Clustering, progress tracking, community data, LLM feedback, supervised coaching, launch data and mobile/instructor tools | #40, #41, #42, #43, #44, #45, #46 |
+| Cross-cutting — Build-in-public documentation and launch branding | #47, #48 |
+
+Start with the dataset contract (#1), quotas (#6), discovery agent (#7) and permission gate (#8). Do not build the entire multi-agent system before testing a small authorized pilot. Priorities are provisional, not release dates or promises.
