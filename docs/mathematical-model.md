@@ -8,13 +8,13 @@ The first representation is an **engineered feature vector**, not a learned neur
 
 Let $k \in \{1,\ldots,10\}$ denote a P-position and let $j$ identify a body landmark. For a single camera, the pose estimator supplies normalized image coordinates $(x_{k,j},y_{k,j})$ and a visibility estimate. Convert the coordinates into pixels before applying Euclidean geometry:
 
-$$
+```math
 \mathbf{p}_{k,j} =
 \begin{bmatrix}
 W x_{k,j}\\
 H y_{k,j}
 \end{bmatrix}
-$$
+```
 
 Here $W$ and $H$ are the original frame width and height. This avoids distorting angles when the image is not square. Use original decoded frames rather than cropped, sharpened or upscaled presentation images. Preserve the raw coordinates, frame indices, timestamps and confidence values.
 
@@ -24,12 +24,12 @@ Estimated 3D landmarks can be investigated separately; monocular depth predictio
 
 Comparing raw pixel coordinates would make the result sensitive to framing, distance and camera roll. Define a fixed coordinate system using the address position (P1):
 
-$$
+```math
 \widetilde{\mathbf{p}}_{k,j}
 =
 \frac{R^{\mathsf T}
 \left(\mathbf{p}_{k,j}-\mathbf{o}\right)}{s}
-$$
+```
 
 where:
 
@@ -48,21 +48,21 @@ This transformation can remove global translation, uniform scale and in-plane ro
 
 For three landmarks $A$, $B$ and $C$ (for example, shoulder, elbow and wrist), define vectors originating at the joint $B$:
 
-$$
+```math
 \mathbf{a}=\widetilde{\mathbf{p}}_A-\widetilde{\mathbf{p}}_B,
 \qquad
 \mathbf{b}=\widetilde{\mathbf{p}}_C-\widetilde{\mathbf{p}}_B
-$$
+```
 
 The angle at the joint follows from the dot product:
 
-$$
+```math
 \theta_B =
 \cos^{-1}\left(
 \frac{\mathbf{a}\cdot\mathbf{b}}
 {\lVert\mathbf{a}\rVert_2\,\lVert\mathbf{b}\rVert_2}
 \right)
-$$
+```
 
 The output is in radians; multiply by $180/\pi$ for degrees. In code, clamp the cosine to the interval $[-1,1]$ to handle floating-point rounding, and reject degenerate or unreliable vectors.
 
@@ -72,19 +72,19 @@ For a single 2D view, this is a **projected joint angle**, not necessarily the a
 
 To quantify how a landmark moves from its starting position:
 
-$$
+```math
 \Delta\mathbf{p}_{k,j}
 =
 \widetilde{\mathbf{p}}_{k,j}
 -
 \widetilde{\mathbf{p}}_{1,j}
-$$
+```
 
 The magnitude of its displacement is:
 
-$$
+```math
 m_{k,j}=\lVert\Delta\mathbf{p}_{k,j}\rVert_2
-$$
+```
 
 Retain signed components when direction matters, rather than relying only on displacement magnitude. This can describe projected head movement, hip movement or hand travel.
 
@@ -92,14 +92,14 @@ Retain signed components when direction matters, rather than relying only on dis
 
 Given verified original capture timestamps $t_k$ in seconds at each checkpoint, define a possible timing convention:
 
-$$
+```math
 T_{\mathrm{back}}=t_4-t_1,\qquad
 T_{\mathrm{down}}=t_7-t_4
-$$
+```
 
-$$
+```math
 \tau=\frac{T_{\mathrm{back}}}{T_{\mathrm{down}}}
-$$
+```
 
 This P1-to-P4 duration is a checkpoint-based proxy for backswing time. If P1 precedes takeaway by a measurable pause, use a separately annotated takeaway-onset event for a true backswing duration. Only calculate timing features when capture timing and playback speed are known and durations are positive.
 
@@ -122,7 +122,7 @@ Not all features apply to every P-position. Clubface orientation and true 3D rot
 
 Let $\mathbf{f}_k\in\mathbb{R}^{d_k}$ be the selected features at checkpoint $k$, and let $\mathbf{t}\in\mathbb{R}^{q}$ contain optional temporal features. Concatenate these in a fixed, versioned order:
 
-$$
+```math
 \mathbf{s}=
 \begin{bmatrix}
 \mathbf{f}_1\\
@@ -134,7 +134,7 @@ $$
 \in \mathbb{R}^{D},
 \qquad
 D=\sum_{k=1}^{10}d_k+q
-$$
+```
 
 For example, 20 features at each of ten checkpoints would yield a 200-dimensional vector before adding temporal features. This is illustrative; actual dimensions and feature definitions will be chosen after the pose-estimation pilot.
 
@@ -146,9 +146,9 @@ Angles, displacements and timing have different units and numerical ranges. With
 
 For feature $i$, fit the mean $\mu_i$ and standard deviation $\sigma_i$ using eligible reference/training data only, and transform each swing using the same fitted values:
 
-$$
+```math
 z_i=\frac{s_i-\mu_i}{\sigma_i}
-$$
+```
 
 Exclude zero-variance features or document a justified variance floor. Robust scaling using medians and interquartile ranges is a future experiment. Never fit preprocessing on a held-out evaluation swing.
 
@@ -158,14 +158,14 @@ Exclude zero-variance features or document a justified variance floor. Robust sc
 
 Let $\mathbf{u}$ be the standardized user vector, $\mathbf{p}$ the standardized professional vector, and $w_i\geq0$ the importance of feature $i$. The proposed baseline is a weighted root-mean-square distance:
 
-$$
+```math
 d(\mathbf{u},\mathbf{p})
 =
 \sqrt{
 \frac{\displaystyle\sum_{i=1}^{D}w_i(u_i-p_i)^2}
 {\displaystyle\sum_{i=1}^{D}w_i}
 }
-$$
+```
 
 Smaller distances mean closer numerical representations, not better swings. Equal weights are the initial baseline; phase-balanced and coach-informed weights are experimental alternatives. Weight normalization keeps the distance unchanged if all weights are multiplied by the same positive constant.
 
@@ -175,22 +175,22 @@ The starter implementation in [similarity.py](../src/golf_swing_vector/similarit
 
 When landmarks are unreliable, use only the features valid in both swings. Let $I$ be the set of shared valid feature indices:
 
-$$
+```math
 d_I(\mathbf{u},\mathbf{p})
 =
 \sqrt{
 \frac{\displaystyle\sum_{i\in I}w_i(u_i-p_i)^2}
 {\displaystyle\sum_{i\in I}w_i}
 }
-$$
+```
 
 Report weighted coverage alongside the distance:
 
-$$
+```math
 c_I=
 \frac{\displaystyle\sum_{i\in I}w_i}
 {\displaystyle\sum_{i=1}^{D}w_i}
-$$
+```
 
 Reject comparisons with zero valid weight or insufficient coverage. Different missing-feature sets can make distances less comparable; enforce required features and validate coverage thresholds before ranking incomplete observations. Missing-feature handling is proposed, not implemented.
 
@@ -206,20 +206,20 @@ Consider three illustrative standardized features. These are synthetic numbers, 
 
 For reference A:
 
-$$
+```math
 d_A=
 \sqrt{\frac{2(0.2)^2+2(0.3)^2+1(0.1)^2}{5}}
 =\sqrt{0.054}
 \approx 0.232
-$$
+```
 
 For reference B:
 
-$$
+```math
 d_B=
 \sqrt{\frac{2(1)^2+2(1)^2+1(1)^2}{5}}
 =1
-$$
+```
 
 Reference A is the closer match under this particular feature set and weighting. Neither distance is a match percentage or a measure of swing quality.
 
@@ -227,16 +227,16 @@ Reference A is the closer match under this particular feature set and weighting.
 
 A professional golfer may have multiple eligible reference swings. Let $\mathbf{p}_{g,r}$ represent reference swing $r$ for golfer $g$. One proposed baseline aggregates a balanced number of eligible recordings per golfer using mean distance:
 
-$$
+```math
 D_g=\frac{1}{n_g}\sum_{r=1}^{n_g}
 d(\mathbf{u},\mathbf{p}_{g,r})
-$$
+```
 
-The closest professional is then:
+The closest professional is any golfer $g^\star$ whose aggregate distance is minimal (ties may occur):
 
-$$
-g^{*}=\operatorname*{arg\,min}_{g}D_g
-$$
+```math
+D_{g^\star}=\min_g D_g
+```
 
 Compare only compatible view, club, handedness and schema. Evaluate alternative aggregation rules (for example, median or nearest exemplar) and their sensitivity to sample counts. Return the closest reference clip separately from the golfer-level ranking; the mean distance is not necessarily the distance to that clip.
 
